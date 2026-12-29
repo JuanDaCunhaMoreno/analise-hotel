@@ -18,10 +18,14 @@ df_hotel = df_hotel.rename(columns = {
     'LodgingRevenue': 'Monetary'
 })
 
-df_hotel['R_Score'] = pd.qcut(df_hotel['Recency'], 4, labels = [4, 3, 2, 1])
-df_hotel['F_Score'] = pd.qcut(df_hotel['Frequency'].rank(method = 'first'), 4, labels = [1, 2, 3, 4])
-df_hotel['M_Score'] = pd.qcut(df_hotel['Monetary'].rank(method = 'first'), 4, labels = [1, 2, 3, 4])
-df_hotel['RFM_Score'] = df_hotel['R_Score'].astype(str) + df_hotel['F_Score'].astype(str) + df_hotel['M_Score'].astype(str)
+#Cadastros sem nenhum check-in (Recency = -1) ficam fora do RFM
+hospedou = df_hotel['BookingsCheckedIn'] > 0
+df_rfm = df_hotel[hospedou].copy()
+
+df_rfm['R_Score'] = pd.qcut(df_rfm['Recency'], 4, labels = [4, 3, 2, 1])
+df_rfm['F_Score'] = pd.qcut(df_rfm['Frequency'].rank(method = 'first'), 4, labels = [1, 2, 3, 4])
+df_rfm['M_Score'] = pd.qcut(df_rfm['Monetary'].rank(method = 'first'), 4, labels = [1, 2, 3, 4])
+df_rfm['RFM_Score'] = df_rfm['R_Score'].astype(str) + df_rfm['F_Score'].astype(str) + df_rfm['M_Score'].astype(str)
 
 segment_map = {
     r'[3-4][3-4][3-4]': 'Campeões',
@@ -33,8 +37,12 @@ segment_map = {
     r'[1-2][1-2][1-2]': 'Hibernando'
 }
 
-df_hotel['Segmento'] = df_hotel['RFM_Score'].replace(segment_map, regex=True)
-df_hotel['Segmento'] = df_hotel['Segmento'].replace(to_replace=r'^\d+$', value='Outros', regex=True)
+df_rfm['Segmento'] = df_rfm['RFM_Score'].replace(segment_map, regex=True)
+df_rfm['Segmento'] = df_rfm['Segmento'].replace(to_replace=r'^\d+$', value='Outros', regex=True)
+
+colunas_rfm = ['R_Score', 'F_Score', 'M_Score', 'RFM_Score', 'Segmento']
+df_hotel = df_hotel.join(df_rfm[colunas_rfm])
+df_hotel['Segmento'] = df_hotel['Segmento'].fillna('Sem Hospedagem')
 
 print(df_hotel['Segmento'].value_counts())
 

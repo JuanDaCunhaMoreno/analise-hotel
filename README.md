@@ -1,7 +1,7 @@
 ## 🏨 Análise de Hospedagem – Python, SQL e Power BI
 ---
 ### 📸 Prévia do Dashboard
-![Prévia do Dashboard](Linkedin.png)
+![Prévia do Dashboard](Image.png)
 
 ## 📌 Sobre o Projeto
 
@@ -20,7 +20,7 @@
 
 - Python (Pandas, NumPy)
 
-- SQL (MySQL / PostgreSQL / outro que usou)
+- SQL (SQLite)
 
 - Power BI
 
